@@ -14,6 +14,7 @@ rm matomo-marketplace-for-wordpress-$VERSION.zip
 echo "{
     \"name\" : \"Matomo Marketplace for WordPress\",
     \"version\" : \"$VERSION\",
+    \"requires_php\" : \"7.4\",
     \"download_url\" : \"https://builds.matomo.org/matomo-marketplace-for-wordpress-latest.zip\",
     \"sections\" : {
         \"description\" : \"Matomo Marketplace for WordPress\"

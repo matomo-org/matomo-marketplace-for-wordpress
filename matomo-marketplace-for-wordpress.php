@@ -4,7 +4,8 @@
  * Description: Keep plugins from the Matomo Marketplace up to date in your WordPress with the convenience of a click. Get notified on new updates.
  * Author: Matomo
  * Author URI: https://matomo.org
- * Version: 1.2.2
+ * Version: 1.2.3
+ * Requires PHP: 7.4
  *
  * Matomo - free/libre analytics platform
  *
@@ -15,6 +16,20 @@
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // if accessed directly
+}
+
+// An already-active plugin can be updated without going through activation checks.
+// Keep unsupported PHP versions away from Composer and the update-checker library.
+if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
+	function matomo_marketplace_php_version_notice() {
+		echo '<div class="notice notice-error"><p>';
+		echo esc_html__( 'Matomo Marketplace for WordPress requires PHP 7.4 or later. Please upgrade PHP to use this plugin.', 'matomo-marketplace-for-wordpress' );
+		echo '</p></div>';
+	}
+
+	add_action( 'admin_notices', 'matomo_marketplace_php_version_notice' );
+	add_action( 'network_admin_notices', 'matomo_marketplace_php_version_notice' );
+	return;
 }
 
 if ( ! defined( 'MATOMO_MARKETPLACE_ANALYTICS_FILE' ) ) {
@@ -45,12 +60,11 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
 	require_once 'vendor/autoload.php';
 }
 
-require_once 'vendor/yahnis-elsts/plugin-update-checker/plugin-update-checker.php';
 require_once 'libs/tgmpa/tgm-plugin-activation/class-tgm-plugin-activation.php';
 
 add_action('init', function () {
 
-	Puc_v4_Factory::buildUpdateChecker(
+	\YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
 		'https://builds.matomo.org/matomo-marketplace-for-wordpress.json',
 		__FILE__,
 		'matomo-marketplace-for-wordpress'
@@ -73,7 +87,7 @@ add_action('init', function () {
 
 		$update_check_url = $api->make_update_check_url($plugin_name);
 
-		\Puc_v4_Factory::buildUpdateChecker(
+		\YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
 			$update_check_url,
 			$plugin_file,
 			$plugin_name
